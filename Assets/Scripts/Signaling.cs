@@ -3,8 +3,10 @@ using UnityEngine;
 
 public class Signaling : MonoBehaviour
 {
-    [SerializeField] private Door _door;
+    [SerializeField] private House _house;
     [SerializeField] private AudioSource _audioSource;
+
+    private Coroutine _coroutine;
 
     private readonly float _minVolume = 0f;
     private readonly float _maxVolume = 0.5f;
@@ -12,18 +14,31 @@ public class Signaling : MonoBehaviour
 
     private void Start()
     {
-        _door.CameIn += TurnOn;
-        _door.CameOut += TurnOff;
+        _coroutine = StartCoroutine(ChangeVolume(_minVolume));
+        _house.CameIn += TurnOn;
+        _house.CameOut += TurnOff;
         _audioSource.volume = 0f;
+    }
+
+    private void OnDisable()
+    {
+        _house.CameIn -= TurnOn;
+        _house.CameOut -= TurnOff;
     }
 
     private void TurnOn()
     {
+        if (_coroutine != null) 
+            StopCoroutine(_coroutine);
+
         StartCoroutine(ChangeVolume(_maxVolume));
     }
 
     private void TurnOff()
     {
+        if (_coroutine != null)
+            StopCoroutine(_coroutine);
+
         StartCoroutine(ChangeVolume(_minVolume));
     }
 
